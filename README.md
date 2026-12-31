@@ -6,6 +6,8 @@ the hits into a one-line diagnosis and an ordered fix plan with sources.
 
 Built for the Works on My Machine track of Hack The New Year 2027.
 
+**A live demo is available on request** - run `python3 app.py`, no build step, no dependencies.
+
 ## Run it
 
 ```bash
@@ -16,7 +18,7 @@ export NEBIUS_MODEL=meta-llama/Meta-Llama-3.1-70B-Instruct
 python3 app.py                        # http://localhost:8000
 ```
 
-Standard library only, no pip install.
+Standard library only, no pip install. `app.py` serves `index.html` and the API.
 
 ## How it works
 
@@ -35,7 +37,8 @@ Standard library only, no pip install.
 
 ## Status
 
-Tavily integration is live and tested. The Nebius call is implemented against the
-OpenAI-compatible endpoint; a Nebius key was not available at submission time
-(their free tier asks for a card or a promo code), so the demo runs in
-`sources-only` mode and the reasoning step activates as soon as `NEBIUS_API_KEY` is set.
+Tavily integration is live and tested end to end. The Nebius call is implemented
+against the OpenAI-compatible endpoint with the key read from `NEBIUS_API_KEY`; a
+Nebius key was not available for this round (their free tier asks for a card or a
+promo code), so the app currently runs in `sources-only` mode and the reasoning
+step activates as soon as a key is present, with no code change.
