@@ -11,13 +11,14 @@ import json
 import os
 import re
 import urllib.request
-from urllib.parse import urlparse
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from urllib.parse import urlparse
 
 TAVILY_KEY = os.environ.get("TAVILY_API_KEY", "")
 NEBIUS_KEY = os.environ.get("NEBIUS_API_KEY", "")
 NEBIUS_BASE = os.environ.get("NEBIUS_BASE_URL", "https://api.studio.nebius.ai/v1")
 NEBIUS_MODEL = os.environ.get("NEBIUS_MODEL", "meta-llama/Meta-Llama-3.1-70B-Instruct")
+HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 def post_json(url, payload, headers=None, timeout=45):
@@ -85,6 +86,15 @@ def nebius_diagnose(query, sources):
     return out["choices"][0]["message"]["content"].strip()
 
 
+def read_ui():
+    for rel in ("static/index.html", "index.html"):
+        path = os.path.join(HERE, rel)
+        if os.path.exists(path):
+            with open(path, "rb") as f:
+                return f.read()
+    return b"<h1>ReproMate</h1><p>UI file missing.</p>"
+
+
 class Handler(BaseHTTPRequestHandler):
     def _send(self, code, body, ctype="application/json"):
         data = body.encode() if isinstance(body, str) else body
@@ -97,8 +107,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         path = urlparse(self.path).path
         if path in ("/", "/index.html"):
-            with open(os.path.join(os.path.dirname(__file__), "static", "index.html"), "rb") as f:
-                return self._send(200, f.read(), "text/html; charset=utf-8")
+            return self._send(200, read_ui(), "text/html; charset=utf-8")
         return self._send(404, json.dumps({"error": "not found"}))
 
     def do_POST(self):
