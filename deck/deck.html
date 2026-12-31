@@ -1,0 +1,80 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  body { margin:0; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .slide { width:1280px; height:720px; box-sizing:border-box; padding:64px 76px; background:#0b0f14; color:#e6edf3;
+           page-break-after:always; display:flex; flex-direction:column; justify-content:center; }
+  h1 { font-size:64px; margin:0 0 12px; letter-spacing:-0.03em; }
+  h2 { font-size:44px; margin:0 0 24px; letter-spacing:-0.02em; }
+  p  { font-size:24px; line-height:1.45; color:#b8c4d0; margin:0 0 14px; }
+  ul { font-size:24px; line-height:1.6; color:#b8c4d0; padding-left:28px; }
+  .kicker { font-size:20px; letter-spacing:.14em; text-transform:uppercase; color:#2f81f7; margin-bottom:18px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:26px; margin-top:10px; }
+  .box { border:1px solid #243040; border-radius:16px; padding:22px 24px; background:#111821; }
+  .box h3 { margin:0 0 8px; font-size:22px; }
+  .box p { font-size:19px; margin:0; }
+  code { background:#111821; border:1px solid #243040; border-radius:6px; padding:2px 6px; font-size:20px; }
+  .foot { position:absolute; bottom:34px; font-size:16px; color:#5f6f7f; }
+  .flow { display:flex; align-items:center; gap:16px; margin-top:18px; font-size:20px; color:#b8c4d0; }
+  .pill { border:1px solid #2f81f7; color:#7cc4ff; border-radius:999px; padding:10px 18px; }
+  .arrow { color:#5f6f7f; }
+</style></head>
+<body>
+
+<section class="slide">
+  <div class="kicker">Hack The New Year 2027 &middot; Works on My Machine</div>
+  <h1>ReproMate</h1>
+  <p style="font-size:30px;color:#e6edf3">Paste the error you are stuck on. Get a fix plan with sources.</p>
+  <p style="margin-top:26px">Tavily searches for the exact failure. Nebius turns the hits into a diagnosis and ordered steps.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">The problem</div>
+  <h2>"Works on my machine" is a search problem</h2>
+  <ul>
+    <li>An error message is the only clue, and it is usually buried in a traceback.</li>
+    <li>Searching the whole traceback returns noise; searching the right line finds the answer.</li>
+    <li>The fix is spread across docs, issue threads and Stack Overflow answers.</li>
+    <li>What is missing is the short version: what broke, and what to do in order.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <div class="kicker">How it works</div>
+  <h2>Two APIs, one loop</h2>
+  <div class="flow">
+    <span class="pill">traceback</span><span class="arrow">&rarr;</span>
+    <span class="pill">clean_query()</span><span class="arrow">&rarr;</span>
+    <span class="pill">Tavily /search</span><span class="arrow">&rarr;</span>
+    <span class="pill">Nebius /chat/completions</span><span class="arrow">&rarr;</span>
+    <span class="pill">fix plan + sources</span>
+  </div>
+  <p style="margin-top:30px"><code>clean_query()</code> takes the last line of the traceback that looks like an error, so the search is about the failure, not the file path.</p>
+  <p>Nebius receives the error plus the numbered sources and returns a one-line diagnosis and 3&ndash;6 numbered steps, each citing a source.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">Engineering choices</div>
+  <h2>Small, and honest about failure</h2>
+  <div class="grid">
+    <div class="box"><h3>No dependencies</h3><p>Python standard library only: http.server and urllib. Clone, set two environment variables, run.</p></div>
+    <div class="box"><h3>Degrades, never breaks</h3><p>No Nebius key? The app still returns the sources and labels itself <code>sources-only</code> in the UI instead of failing.</p></div>
+    <div class="box"><h3>Provider-swappable</h3><p>The Nebius base URL and model are environment variables, so the reasoning step can point at any OpenAI-compatible endpoint.</p></div>
+    <div class="box"><h3>Traceable answers</h3><p>Every step names the source it came from, so the developer can check the claim instead of trusting it.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Status</div>
+  <h2>What works today</h2>
+  <ul>
+    <li>Tavily search: live, tested end to end, real results for a real Python import error.</li>
+    <li>Nebius reasoning: implemented against their OpenAI-compatible endpoint, key read from <code>NEBIUS_API_KEY</code>.</li>
+    <li>Nebius key: not available for this round (their free tier asks for a card or a promo code), so the demo runs in <code>sources-only</code> mode.</li>
+    <li>The moment a key is present, the same run returns the full plan, with no code change.</li>
+  </ul>
+  <p style="margin-top:22px">Repo: github.com/sweti2025/repromate &middot; Demo: one continuous recording of a real run in <code>demo/</code> &middot; Docs: <code>docs/DOCUMENTATION.md</code></p>
+</section>
+
+</body></html>
